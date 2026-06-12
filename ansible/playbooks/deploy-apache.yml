@@ -1,0 +1,31 @@
+---
+- name: Deploiement du site corporate
+  hosts: app
+  become: yes
+  tasks:
+    - name: Installer Apache et PHP
+      apt:
+        name:
+          - apache2
+          - php
+          - git
+        state: present
+        update_cache: yes
+
+    - name: Cloner le depot corporate-site
+      git:
+        repo: "{{ corporate_repo_url }}"
+        dest: /var/www/corporate
+        version: main
+
+    - name: Activer le virtual host corporate
+      template:
+        src: ../templates/corporate.conf.j2
+        dest: /etc/apache2/sites-available/corporate.conf
+      notify: reload apache
+
+  handlers:
+    - name: reload apache
+      service:
+        name: apache2
+        state: reloaded

@@ -1,0 +1,55 @@
+---
+# Etape 1 : installation du Wazuh Manager (tout-en-un : manager + indexer + dashboard)
+- name: Installer le Wazuh Manager
+  hosts: wazuh_manager
+  become: yes
+  tasks:
+    - name: Telecharger le script d installation Wazuh
+      get_url:
+        url: https://packages.wazuh.com/4.9/wazuh-install.sh
+        dest: /root/wazuh-install.sh
+        mode: "0755"
+
+    - name: Lancer l installation tout-en-un (peut prendre une dizaine de minutes)
+      command: bash /root/wazuh-install.sh -a -i
+      args:
+        creates: /var/ossec/bin/wazuh-control
+
+    - name: Lire le mot de passe admin du dashboard
+      command: tar -O -xf /root/wazuh-install-files.tar wazuh-install-files/wazuh-passwords.txt
+      register: wazuh_passwords
+      changed_when: false
+
+    - name: Afficher les identifiants du dashboard
+      debug:
+        msg: "{{ wazuh_passwords.stdout_lines }}"
+
+# Etape 2 : installation de l agent Wazuh sur la ou les VMs a superviser
+- name: Installer l agent Wazuh
+  hosts: wazuh_agents
+  become: yes
+  tasks:
+    - name: Ajouter la cle GPG du depot Wazuh
+      apt_key:
+        url: https://packages.wazuh.com/key/GPG-KEY-WAZUH
+        state: present
+
+    - name: Ajouter le depot Wazuh
+      apt_repository:
+        repo: "deb https://packages.wazuh.com/4.x/apt/ stable main"
+        filename: wazuh
+        state: present
+
+    - name: Installer l agent en le pointant vers le Manager
+      apt:
+        name: wazuh-agent
+        state: present
+        update_cache: yes
+      environment:
+        WAZUH_MANAGER: "{{ wazuh_manager_ip }}"
+
+    - name: Activer et demarrer l agent
+      systemd:
+        name: wazuh-agent
+        enabled: yes
+        state: started

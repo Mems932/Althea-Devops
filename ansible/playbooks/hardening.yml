@@ -1,0 +1,39 @@
+---
+- name: Durcissement des serveurs Althea Systems
+  hosts: all
+  become: yes
+  roles:
+    - common
+    - security-baseline
+
+  tasks:
+    - name: Refuser la connexion root en SSH
+      lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PermitRootLogin'
+        line: 'PermitRootLogin no'
+      notify: restart sshd
+
+    - name: Politique par defaut bloquante (UFW)
+      ufw:
+        state: enabled
+        policy: deny
+        direction: incoming
+
+    - name: Autoriser l administration uniquement via Azure Bastion
+      ufw:
+        rule: allow
+        port: 22
+        proto: tcp
+        src: "{{ bastion_subnet }}"
+
+    - name: Activer les mises a jour de securite automatiques
+      apt:
+        name: unattended-upgrades
+        state: present
+
+  handlers:
+    - name: restart sshd
+      service:
+        name: sshd
+        state: restarted

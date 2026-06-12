@@ -1,0 +1,5 @@
+# Copier en all.yml. Ne pas committer les vraies valeurs.
+ansible_user: azureadmin
+wazuh_manager_ip: "10.100.60.4"
+bastion_subnet: "10.100.0.0/27"
+wazuh_group: "default"

@@ -1,0 +1,5 @@
+# Remplacez par votre IP publique (tapez "what is my ip" sur Google), au format CIDR.
+my_ip = "X.X.X.X/32"
+
+# Chemin de votre cle publique SSH (laissez tel quel si vous utilisez la cle par defaut).
+ssh_public_key_path = "~/.ssh/id_rsa.pub"

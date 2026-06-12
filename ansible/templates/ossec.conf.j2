@@ -1,0 +1,26 @@
+<ossec_config>
+  <client>
+    <server>
+      <address>{{ wazuh_manager_ip }}</address>
+      <port>1514</port>
+      <protocol>tcp</protocol>
+    </server>
+  </client>
+
+  <!-- Surveillance d integrite des fichiers (FIM) -->
+  <syscheck>
+    <directories check_all="yes" realtime="yes">/etc,/var/www/corporate</directories>
+    <directories check_all="yes" report_changes="yes">/opt/infrastructure</directories>
+    <frequency>3600</frequency>
+  </syscheck>
+
+  <!-- Collecte des journaux Apache -->
+  <localfile>
+    <log_format>apache</log_format>
+    <location>/var/log/apache2/access.log</location>
+  </localfile>
+  <localfile>
+    <log_format>apache</log_format>
+    <location>/var/log/apache2/error.log</location>
+  </localfile>
+</ossec_config>

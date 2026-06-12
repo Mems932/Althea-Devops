@@ -1,0 +1,5 @@
+# Copier en terraform.tfvars et renseigner vos valeurs.
+rg_name    = "rg-altheasystems-prod"
+location   = "francecentral"
+vnet_name  = "vnet-altheasystems-prod"
+admin_user = "azureadmin"

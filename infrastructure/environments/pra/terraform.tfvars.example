@@ -1,0 +1,5 @@
+# Reprise d'activite : region France South.
+rg_name    = "rg-altheasystems-pra"
+location   = "francesouth"
+vnet_name  = "vnet-altheasystems-pra"
+admin_user = "azureadmin"

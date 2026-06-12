@@ -1,0 +1,7 @@
+# Inventaire dynamique Azure. Copier en azure_rm.yml.
+plugin: azure.azcollection.azure_rm
+include_vm_resource_groups:
+  - rg-altheasystems-prod
+keyed_groups:
+  - prefix: tag
+    key: tags
